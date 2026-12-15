@@ -1,5 +1,5 @@
 param(
-  [string]$Repo = 'kogrove/hysteria95-nas-1.0',
+  [string]$Repo = 'hf9syu5v-dev/kogrove-hysteria95-nas-1.0',
   [string]$Ref = 'v1.0.0',
   [string]$ProjectDir = 'C:\DATA\antigrativity\singbox-client',
   [string]$NasIp = '192.168.123.186',

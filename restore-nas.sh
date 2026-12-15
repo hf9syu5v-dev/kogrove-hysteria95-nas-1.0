@@ -3,7 +3,7 @@ set -euo pipefail
 export PATH="/usr/local/bin:/usr/local/sbin:/var/packages/ContainerManager/target/usr/bin:/var/packages/Docker/target/usr/bin:/opt/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
 trap 'echo "[Hysteria95-NAS RESTORE ERROR] Line $LINENO (rc=$?): $BASH_COMMAND" >&2' ERR
 
-REPO="kogrove/hysteria95-nas-1.0"
+REPO="hf9syu5v-dev/kogrove-hysteria95-nas-1.0"
 REF="v1.0.0"
 PROXY_URL="${PROXY_URL:-http://192.168.123.2:7890}"
 CONTAINER="${CONTAINER:-hysteria95-nas}"
