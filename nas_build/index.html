@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hysteria95-NAS 旁路由控制台</title>
+  <style>
+    :root {
+      --stone-bg: #D2CCBE;
+      --stone-light: #EAE5D9;
+      --stone-shadow: #7C7466;
+      --stone-dark: #3D2F28;
+      --stone-text: #221A16;
+      --imp-on: #E51919;
+      --imp-off: #686868;
+      --lcd-ink: #1F261A;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--stone-bg);
+      color: var(--stone-text);
+      font-family: "Microsoft YaHei", "Segoe UI", Tahoma, sans-serif;
+      font-size: 13px;
+    }
+    .win95-window {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--stone-bg);
+      border-top: 2px solid #F4F1EA;
+      border-left: 2px solid #F4F1EA;
+      border-right: 2px solid var(--stone-dark);
+      border-bottom: 2px solid var(--stone-dark);
+      box-shadow: 3px 3px 0 rgba(61, 47, 40, 0.35);
+      padding: 4px;
+    }
+    .title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, #3D2F28 0%, #5B473D 100%);
+      color: #F4EFE4;
+      padding: 6px 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel {
+      margin-top: 8px;
+      padding: 10px;
+      background: var(--stone-bg);
+      border-top: 1px solid var(--stone-shadow);
+      border-left: 1px solid var(--stone-shadow);
+      border-right: 1px solid #EFECE3;
+      border-bottom: 1px solid #EFECE3;
+    }
+    .panel-title {
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: var(--stone-dark);
+      font-size: 13px;
+    }
+    .lcd-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--stone-light);
+      color: var(--lcd-ink);
+      font-family: Consolas, "JetBrains Mono", monospace;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-top: 2px solid var(--stone-shadow);
+      border-left: 2px solid var(--stone-shadow);
+      border-right: 2px solid #F7F4EC;
+      border-bottom: 2px solid #F7F4EC;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 760px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    button.bevel {
+      cursor: pointer;
+      background: var(--stone-bg);
+      color: var(--stone-text);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-top: 2px solid #F4F1EA;
+      border-left: 2px solid #F4F1EA;
+      border-right: 2px solid var(--stone-dark);
+      border-bottom: 2px solid var(--stone-dark);
+    }
+    button.bevel:active, button.bevel.active {
+      border-top: 2px solid var(--stone-dark);
+      border-left: 2px solid var(--stone-dark);
+      border-right: 2px solid #F4F1EA;
+      border-bottom: 2px solid #F4F1EA;
+      background: #C4BDB0;
+    }
+    button.bevel.primary {
+      background: #9B2323;
+      color: #FFF8F0;
+    }
+    input[type="text"], textarea, select {
+      background: var(--stone-light);
+      color: var(--stone-text);
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      padding: 6px 8px;
+      border-top: 2px solid var(--stone-shadow);
+      border-left: 2px solid var(--stone-shadow);
+      border-right: 2px solid #F7F4EC;
+      border-bottom: 2px solid #F7F4EC;
+    }
+    textarea { width: 100%; resize: vertical; min-height: 70px; }
+    .node-list {
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--stone-light);
+      border-top: 2px solid var(--stone-shadow);
+      border-left: 2px solid var(--stone-shadow);
+      border-right: 2px solid #F7F4EC;
+      border-bottom: 2px solid #F7F4EC;
+    }
+    .node-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-bottom: 1px solid #CFC8B8;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .node-item:hover { background: #DFD9C9; }
+    .node-item.selected { background: #3D2F28; color: #F4EFE4; }
+    .mono { font-family: Consolas, monospace; }
+    .log-box {
+      height: 150px;
+      overflow-y: auto;
+      background: #1E1815;
+      color: #DED7C8;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      padding: 8px;
+      border-top: 2px solid var(--stone-dark);
+      border-left: 2px solid var(--stone-dark);
+    }
+    .muted { color: #574E45; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="win95-window">
+    <div class="title-bar">
+      <div class="title-left">
+        <svg id="imp-icon" width="20" height="20" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="2" y="1" width="2" height="3" fill="#686868"/>
+          <rect x="12" y="1" width="2" height="3" fill="#686868"/>
+          <rect x="3" y="4" width="10" height="8" fill="#686868"/>
+          <rect x="5" y="6" width="2" height="2" fill="#EAE5D9"/>
+          <rect x="9" y="6" width="2" height="2" fill="#EAE5D9"/>
+          <rect x="4" y="12" width="3" height="3" fill="#686868"/>
+          <rect x="9" y="12" width="3" height="3" fill="#686868"/>
+        </svg>
+        <span>Hysteria95-NAS 旁路由控制面板</span>
+      </div>
+      <span id="core-ver-label" class="mono">sing-box: --</span>
+    </div>
+
+    <!-- Single-line LCD Telemetry Bar -->
+    <div class="panel">
+      <div class="lcd-bar">
+        <span id="lcd-status">状态: 已停止</span>
+        <span id="lcd-telemetry">连接数: 0 | ↓ 0.0 KB/s | ↑ 0.0 KB/s | 内存: 0.0 MB</span>
+      </div>
+    </div>
+
+    <!-- Core Controls & Modes -->
+    <div class="panel">
+      <div class="row" style="justify-content: space-between;">
+        <div class="row">
+          <button id="btn-start" class="bevel primary" onclick="startCore()">启动内核</button>
+          <button id="btn-stop" class="bevel" onclick="stopCore()">停止内核</button>
+          <button class="bevel" onclick="runDiag()">双链路自检</button>
+          <span id="diag-out" class="mono muted"></span>
+        </div>
+        <div class="row">
+          <button id="mode-rule" class="bevel" onclick="setMode('rule')">规则分流</button>
+          <button id="mode-global" class="bevel" onclick="setMode('global')">全局代理</button>
+          <button id="mode-overseas" class="bevel" onclick="setMode('overseas')">海外防泄露</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 10px; justify-content: space-between;">
+        <div class="row">
+          <label><input type="checkbox" id="chk-tun" onchange="saveToggles()"> 启用纯 IPv4 TUN 旁路由（测试通过后再勾选）</label>
+          <label><input type="checkbox" id="chk-lan" onchange="saveToggles()"> NAS 本机绕过代理 (lan_only)</label>
+        </div>
+        <div class="row">
+          <span>上游代理:</span>
+          <input type="text" id="inp-proxy" style="width: 210px;" placeholder="http://192.168.123.2:7890" />
+          <button class="bevel" onclick="saveToggles()">保存配置</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Nodes & Import -->
+      <div class="panel">
+        <h3 class="panel-title">节点管理（支持 vless / vmess / trojan / ss / hy2）</h3>
+        <div class="row" style="margin-bottom: 8px;">
+          <button class="bevel" onclick="testNodes()">批量 TCP 测速</button>
+          <button class="bevel" onclick="importNodes(false)">追加导入</button>
+          <button class="bevel" onclick="importNodes(true)">覆盖导入</button>
+        </div>
+        <textarea id="txt-import" placeholder="粘贴节点链接或 Base64 订阅内容（支持多行）..."></textarea>
+        <div id="node-list" class="node-list" style="margin-top: 8px;"></div>
+      </div>
+
+      <!-- Kernel Smart Auto-Upgrade -->
+      <div class="panel">
+        <h3 class="panel-title">sing-box 精简内核智能自动升级（移植自 Windows 版逻辑）</h3>
+        <p class="muted" style="margin: 0 0 8px 0;">
+          优先经本地 :2080 或上游代理 (:7890) 请求 GitHub Releases，记录 last_core_ver 防止 unknown 跳过，并在容器内按 with_gvisor,with_quic,with_clash_api 精简编译热替换。
+        </p>
+        <div class="lcd-bar" style="margin-bottom: 8px;">
+          <span id="upg-summary">当前: -- | 最新: -- | 状态: 空闲</span>
+        </div>
+        <div class="row" style="margin-bottom: 8px;">
+          <button class="bevel" onclick="checkUpgrade()">检查最新版本</button>
+          <button class="bevel primary" onclick="runUpgrade(false)">精简编译并热升级</button>
+          <button class="bevel" onclick="runUpgrade(true)">强制重编译</button>
+        </div>
+        <label><input type="checkbox" id="chk-autoupg" onchange="saveToggles()"> 开启定时自动检查并精简升级内核</label>
+        <div class="log-box" id="log-box" style="margin-top: 8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let state = null;
+    let lastUp = 0;
+    let lastDown = 0;
+    let lastTs = 0;
+
+    function paintImp(running) {
+      const svg = document.getElementById('imp-icon');
+      const color = running ? '#E51919' : '#686868';
+      svg.querySelectorAll('rect').forEach((r, idx) => {
+        if (idx !== 3 && idx !== 4) r.setAttribute('fill', color);
+      });
+    }
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch('/api/status');
+        state = await res.json();
+        const cfg = state.config || {};
+        paintImp(state.running);
+        document.getElementById('core-ver-label').textContent = 'sing-box: ' + (state.core_ver || 'unknown');
+        const tunNote = cfg.tun_enable ? 'IPv4-TUN' : '非TUN安全模式';
+        const dnsNote = state.dns_skipped ? ' · 53端口占用已自动跳过' : '';
+        document.getElementById('lcd-status').textContent =
+          '状态: ' + (state.running ? '运行中' : '已停止') + ' (' + tunNote + dnsNote + ')';
+
+        ['rule', 'global', 'overseas'].forEach(m => {
+          document.getElementById('mode-' + m).classList.toggle('active', cfg.mode === m);
+        });
+        document.getElementById('chk-tun').checked = !!cfg.tun_enable;
+        document.getElementById('chk-lan').checked = !!cfg.lan_only;
+        document.getElementById('chk-autoupg').checked = !!cfg.auto_upgrade;
+        if (document.activeElement.id !== 'inp-proxy') {
+          document.getElementById('inp-proxy').value = cfg.upstream_proxy || '';
+        }
+
+        const upg = state.upgrade || {};
+        document.getElementById('upg-summary').textContent =
+          '当前: ' + (upg.current_ver || state.core_ver || '--') +
+          ' | 最新: ' + (upg.latest_ver || '--') +
+          ' | 状态: ' + (upg.stage || 'idle') +
+          (upg.last_error ? ' (' + upg.last_error + ')' : '');
+
+        renderNodes(cfg.nodes || [], cfg.active_node_id);
+
+        const logBox = document.getElementById('log-box');
+        const logs = state.logs || [];
+        logBox.textContent = logs.join('\n');
+        logBox.scrollTop = logBox.scrollHeight;
+      } catch (e) {}
+    }
+
+    async function refreshTelemetry() {
+      try {
+        const res = await fetch('/api/telemetry');
+        const t = await res.json();
+        const now = Date.now();
+        let downRate = 0;
+        let upRate = 0;
+        if (lastTs > 0 && now > lastTs) {
+          const dt = (now - lastTs) / 1000;
+          downRate = Math.max(0, (t.down - lastDown) / dt / 1024);
+          upRate = Math.max(0, (t.up - lastUp) / dt / 1024);
+        }
+        lastDown = t.down || 0;
+        lastUp = t.up || 0;
+        lastTs = now;
+        document.getElementById('lcd-telemetry').textContent =
+          '连接数: ' + (t.connections || 0) +
+          ' | ↓ ' + downRate.toFixed(1) + ' KB/s' +
+          ' | ↑ ' + upRate.toFixed(1) + ' KB/s' +
+          ' | 内存: ' + (t.mem_mb || 0).toFixed(1) + ' MB';
+      } catch (e) {}
+    }
+
+    function renderNodes(nodes, activeId) {
+      const box = document.getElementById('node-list');
+      if (!nodes.length) {
+        box.innerHTML = '<div class="node-item muted">暂无节点，请在上方导入节点链接。</div>';
+        return;
+      }
+      box.innerHTML = '';
+      nodes.forEach(n => {
+        const div = document.createElement('div');
+        div.className = 'node-item' + (n.id === activeId ? ' selected' : '');
+        const lat = n.latency > 0 ? n.latency + ' ms' : (n.latency < 0 ? '超时' : '--');
+        div.innerHTML = '<span>[' + n.protocol + '] ' + n.name + '</span><span class="mono">' + lat + '</span>';
+        div.onclick = () => selectNode(n.id);
+        box.appendChild(div);
+      });
+    }
+
+    async function postConfig(patch) {
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      await refreshStatus();
+    }
+
+    async function startCore() {
+      const res = await fetch('/api/core/start', { method: 'POST' });
+      if (!res.ok) {
+        const d = await res.json();
+        alert('启动失败: ' + (d.error || res.status));
+      }
+      await refreshStatus();
+    }
+
+    async function stopCore() {
+      await fetch('/api/core/stop', { method: 'POST' });
+      await refreshStatus();
+    }
+
+    async function setMode(mode) { await postConfig({ mode }); }
+    async function selectNode(id) { await postConfig({ active_node_id: id }); }
+
+    async function saveToggles() {
+      await postConfig({
+        tun_enable: document.getElementById('chk-tun').checked,
+        lan_only: document.getElementById('chk-lan').checked,
+        auto_upgrade: document.getElementById('chk-autoupg').checked,
+        upstream_proxy: document.getElementById('inp-proxy').value.trim(),
+      });
+    }
+
+    async function importNodes(replace) {
+      const text = document.getElementById('txt-import').value;
+      const res = await fetch('/api/nodes/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, replace }),
+      });
+      if (res.ok) {
+        document.getElementById('txt-import').value = '';
+      }
+      await refreshStatus();
+    }
+
+    async function testNodes() {
+      await fetch('/api/test-nodes', { method: 'POST' });
+      await refreshStatus();
+    }
+
+    async function runDiag() {
+      document.getElementById('diag-out').textContent = '检测中...';
+      const res = await fetch('/api/diag');
+      const d = await res.json();
+      document.getElementById('diag-out').textContent = '直连: ' + d.cn_direct + ' | 代理: ' + d.global_proxy;
+    }
+
+    async function checkUpgrade() {
+      document.getElementById('upg-summary').textContent = '正在通过代理检查 GitHub 最新版本...';
+      const res = await fetch('/api/upgrade/check');
+      const d = await res.json();
+      if (!res.ok) {
+        document.getElementById('upg-summary').textContent = '检查失败: ' + (d.error || 'network error');
+        return;
+      }
+      document.getElementById('upg-summary').textContent =
+        '当前: ' + d.current + ' | 最新: ' + d.latest + ' | ' + (d.needs_upgrade ? '发现新版本可升级' : '已是最新');
+    }
+
+    async function runUpgrade(force) {
+      await fetch('/api/upgrade/run?force=' + (force ? '1' : '0'), { method: 'POST' });
+      await refreshStatus();
+    }
+
+    refreshStatus();
+    refreshTelemetry();
+    setInterval(refreshStatus, 3000);
+    setInterval(refreshTelemetry, 1500);
+  </script>
+</body>
+</html>
